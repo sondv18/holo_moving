@@ -1,0 +1,37 @@
+{
+  "name": "holo-moving",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HOLO Moving - quản lý dịch vụ chuyển nhà: khảo sát, báo giá theo xe, khối lượng, nhân công, cọc; điều phối chuyến xe và đội bốc xếp chống trùng lịch, kiểm đếm đồ, phát sinh, bồi thường, đối soát tài xế, thu chi; chạy trên máy hoặc trên VPS",
+  "license": "GPL-3.0-or-later",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "build": "pnpm --filter @moving/web build && pnpm --filter @moving/server build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "node scripts/package.mjs",
+    "licenses": "node scripts/check-licenses.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^16.5.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^4.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
