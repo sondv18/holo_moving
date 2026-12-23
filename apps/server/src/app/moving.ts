@@ -117,7 +117,7 @@ export function addSurcharge(ctx: AppContext, actor: Actor, jobId: string, i: z.
       1000,
       now,
     );
-    event(ctx, actor, jobId, 'surcharge', null, null, `${SURCHARGE_KIND_LABELS[i.kind]}: ${name} × ${i.qty} = ${price * i.qty} đ (${APPROVAL_CHANNEL_LABELS[i.channel]}). ${i.reason}`, {
+    event(ctx, actor, jobId, 'surcharge', null, null, `${SURCHARGE_KIND_LABELS[i.kind]}: ${name} × ${i.qty} = ${(price * i.qty).toLocaleString('vi-VN')} đ (${APPROVAL_CHANNEL_LABELS[i.channel]}). ${i.reason}`, {
       clientKey: i.clientKey,
       kind: i.kind,
       amount: price * i.qty,
@@ -224,7 +224,7 @@ export function decideClaim(ctx: AppContext, actor: Actor, claimId: string, i: z
       now,
       claimId,
     );
-    event(ctx, actor, job.id, 'claim', null, null, `${accepted ? `Chấp nhận bồi thường ${amount} đ` : 'Từ chối bồi thường'}: ${i.reason}`, { claimId, amount, deduct });
+    event(ctx, actor, job.id, 'claim', null, null, `${accepted ? `Chấp nhận bồi thường ${amount.toLocaleString('vi-VN')} đ` : 'Từ chối bồi thường'}: ${i.reason}`, { claimId, amount, deduct });
     ctx.audit(actor, 'claim.decide', 'claim', claimId, { decision: i.decision, amount, deduct, staffId: i.responsibleStaffId, reason: i.reason });
   });
   ctx.notify('jobs');

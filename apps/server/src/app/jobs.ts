@@ -735,7 +735,7 @@ export function quote(ctx: AppContext, actor: Actor, id: string, i: z.infer<type
       now,
       id,
     );
-    const note = priced.length ? `Báo giá lần ${round}: ${priced.reduce((a, x) => a + x.amount, 0)} đ` : 'Cập nhật kết quả khảo sát';
+    const note = priced.length ? `Báo giá lần ${round}: ${priced.reduce((a, x) => a + x.amount, 0).toLocaleString('vi-VN')} đ` : 'Cập nhật kết quả khảo sát';
     if (priced.length && job.status !== 'quoted') setStatus(ctx, actor, job, 'quoted', 'quote', note, { lines: priced.length });
     else event(ctx, actor, id, 'quote', job.status, job.status, note);
     if (discount !== job.discount) ctx.audit(actor, 'job.discount', 'job', id, { before: job.discount, after: discount, reason: discountReason });
@@ -958,7 +958,7 @@ export function accept(ctx: AppContext, actor: Actor, id: string, i: z.infer<typ
     const due = jobDue(m.approved, job.discount, job.inspection_fee, m.compensation);
     const balance = due - m.paid;
     const paying = i.payments.reduce((a, p) => a + p.amount, 0);
-    if (paying !== Math.max(balance, 0)) throw badRequest(`Tiền thu phải bằng số còn phải trả: ${Math.max(balance, 0)} đ`);
+    if (paying !== Math.max(balance, 0)) throw badRequest(`Tiền thu phải bằng số còn phải trả: ${Math.max(balance, 0).toLocaleString('vi-VN')} đ`);
     for (const p of i.payments.filter((x) => x.amount > 0))
       ctx.db.run(
         "INSERT INTO job_payments(id, job_id, kind, method, amount, note, day, collector_staff_id, created_by, created_at) VALUES (?,?,'payment',?,?,'Thu khi bàn giao',?,?,?,?)",

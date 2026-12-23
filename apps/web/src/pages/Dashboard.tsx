@@ -8,12 +8,19 @@ import { Download, Printer } from 'lucide-react';
 import { JOB_STATUS_LABELS, OPEN_STATUSES, PAY_METHOD_LABELS, PAY_METHODS, PRIORITY_LABELS, ROLE_LABELS, type JobListItemDto, type ReportDto, type ShopDto, type StatusCounts } from '@moving/shared';
 import { api, download, errMsg } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
-import { fmtNum, fmtVnd } from '../lib/format.ts';
+import { fmtDate, fmtNum, fmtVnd } from '../lib/format.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { PeriodPicker, presets, type Period } from '../components/PeriodPicker.tsx';
 import { Button, Card, Loading, PageHeader, cx } from '../components/ui.tsx';
 import { OnboardingChecklist } from '../onboarding/index.ts';
 import { JobTable } from './Jobs.tsx';
+
+/** Phút thành giờ / ngày cho dễ đọc: đơn chuyển nhà thường hẹn trước nhiều ngày. */
+function duration(min: number): string {
+  if (min < 60) return t('{n} phút', { n: fmtNum(Math.round(min)) });
+  if (min < 48 * 60) return t('{n} giờ', { n: fmtNum(Math.round(min / 6) / 10) });
+  return t('{n} ngày', { n: fmtNum(Math.round(min / 144) / 10) });
+}
 
 export default function Dashboard() {
   const me = useApp((s) => s.me)!;
@@ -92,7 +99,7 @@ function ReportSection() {
         </div>
       </div>
       <div className="mb-3 hidden text-sm print:block">
-        {p.from} → {p.to}
+        {fmtDate(p.from)} → {fmtDate(p.to)}
       </div>
       <div data-tour="reports-stats" className="mb-4">
       {!r ? (
@@ -108,7 +115,7 @@ function ReportSection() {
             />
             <Tile
               label={t('Phản hồi trung bình')}
-              value={r.avgResponseMin === null ? '—' : t('{n} phút', { n: fmtNum(r.avgResponseMin) })}
+              value={r.avgResponseMin === null ? '—' : duration(r.avgResponseMin)}
               sub={t('đúng hẹn {a}', { a: r.onTimeRate === null ? '—' : `${r.onTimeRate}%` })}
             />
           </div>
@@ -188,7 +195,7 @@ function ReportSection() {
                       <span>
                         {t(PRIORITY_LABELS[x.priority])} <span className="text-slate-400">({x.jobs})</span>
                       </span>
-                      <span className="font-semibold">{t('{n} phút', { n: fmtNum(x.avgMin) })}</span>
+                      <span className="font-semibold">{duration(x.avgMin)}</span>
                     </li>
                   ))}
                 </ul>

@@ -200,7 +200,7 @@ function checkTeam(ctx: AppContext, job: Row, kind: VisitKind, t: Team, start: n
     if (!t.driverStaffId) throw badRequest('Chọn tài xế cho chuyến chở');
     const req = depositRequired(money(ctx, job.id).approved, job.discount, getShop(ctx).depositPercent);
     const paid = money(ctx, job.id).paid;
-    if (paid < req) throw conflict('DEPOSIT_REQUIRED', `Chưa đủ cọc: cần ${req} đ, đã thu ${paid} đ`);
+    if (paid < req) throw conflict('DEPOSIT_REQUIRED', `Chưa đủ cọc: cần ${req.toLocaleString('vi-VN')} đ, đã thu ${paid.toLocaleString('vi-VN')} đ`);
   }
   if (t.vehicleId) {
     const v = ctx.db.get<Row>('SELECT * FROM vehicles WHERE id = ?', t.vehicleId);
@@ -559,7 +559,7 @@ export function addTripCost(ctx: AppContext, actor: Actor, visitId: string, i: z
       actor.userId,
       now,
     );
-    event(ctx, actor, v.job_id, 'cost', null, null, `${TRIP_COST_LABELS[i.kind]} ${i.amount} đ${i.liters ? `, ${i.liters} lít` : ''} (${i.paidBy === 'driver' ? 'tài xế ứng' : 'cơ sở trả'})`, {
+    event(ctx, actor, v.job_id, 'cost', null, null, `${TRIP_COST_LABELS[i.kind]} ${i.amount.toLocaleString('vi-VN')} đ${i.liters ? `, ${i.liters} lít` : ''} (${i.paidBy === 'driver' ? 'tài xế ứng' : 'cơ sở trả'})`, {
       visitId,
       kind: i.kind,
       amount: i.amount,
@@ -710,7 +710,7 @@ export function remit(ctx: AppContext, actor: Actor, i: z.infer<typeof RemitInpu
     const held = ctx.db.get<Row>('SELECT COALESCE(SUM(amount), 0) AS s FROM job_payments WHERE collector_staff_id = ? AND remit_id IS NULL', i.staffId)!.s as number;
     const spent = ctx.db.get<Row>("SELECT COALESCE(SUM(amount), 0) AS s FROM trip_costs WHERE staff_id = ? AND paid_by = 'driver' AND remit_id IS NULL", i.staffId)!.s as number;
     if (!held && !spent) throw badRequest('Người này không có khoản nào cần đối soát');
-    if (held !== i.cod || spent !== i.expense) throw conflict('STALE', `Đang giữ ${held} đ thu hộ, ứng ${spent} đ chi phí; tải lại để xem`);
+    if (held !== i.cod || spent !== i.expense) throw conflict('STALE', `Đang giữ ${held.toLocaleString('vi-VN')} đ thu hộ, ứng ${spent.toLocaleString('vi-VN')} đ chi phí; tải lại để xem`);
     const day = shopDay(ctx);
     assertOpen(ctx, day);
     const id = uuidv7();
