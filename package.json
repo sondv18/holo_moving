@@ -1,6 +1,6 @@
 {
   "name": "holo-moving",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "HOLO Moving - quản lý dịch vụ chuyển nhà: khảo sát, báo giá theo xe, khối lượng, nhân công, cọc; điều phối chuyến xe và đội bốc xếp chống trùng lịch, kiểm đếm đồ, phát sinh, bồi thường, đối soát tài xế, thu chi; chạy trên máy hoặc trên VPS",
