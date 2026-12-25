@@ -449,6 +449,21 @@ describe('phân công, bàn giao, tiền', () => {
     expect(d.payments.at(-1)).toMatchObject({ kind: 'refund', amount: 200000 });
   });
 
+  it('BR-16 tiền thừa trả lúc bàn giao không trừ vào lãi, hoàn sau bàn giao thì có', async () => {
+    // Đồng hồ test nhích 1 ms mỗi lần đọc: tiền thừa ghi muộn hơn giờ bàn giao như trên máy thật
+    const gross = async () => (await w.owner.ok('GET', `/reports?from=${DAY}&to=${DAY}`)).grossProfit as number;
+    const j = (await ok(newJob(w, w.disp, { deposit: { method: 'cash', amount: 300000 } }))).job;
+    const q = await ok(quoteStd(w, w.owner, j.id));
+    await ok(w.disp.req('POST', `/jobs/${j.id}/approve`, { from: 'quoted', decline: q.lines.map((l: any) => l.id) }));
+    const d = await ok(accept(w.disp, j.id, []));
+    expect(d.due).toBe(100000);
+    expect(d.balance).toBe(0);
+    expect(await gross()).toBe(100000);
+    const r = await ok(w.owner.req('POST', `/jobs/${j.id}/refund`, { clientKey: key(), method: 'cash', amount: 30000, reason: 'Giảm cho khách' }));
+    expect(r.balance).toBe(0);
+    expect(await gross()).toBe(70000);
+  });
+
   it('BR-18 đơn đã bàn giao không sửa; điều chỉnh bằng chứng từ hoàn tiền', async () => {
     const j = (await ok(newJob(w, w.disp))).job;
     await toReady(w, j.id);

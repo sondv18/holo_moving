@@ -176,9 +176,9 @@ export function report(ctx: AppContext, actor: Actor, from: string, to: string):
   const codHeld = one('SELECT COALESCE(SUM(amount), 0) AS s FROM job_payments WHERE collector_staff_id IS NOT NULL AND remit_id IS NULL').s as number;
   const expenseHeld = one("SELECT COALESCE(SUM(amount), 0) AS s FROM trip_costs WHERE paid_by = 'driver' AND remit_id IS NULL").s as number;
   const laborCost = pay.total.hourlyPay;
-  // Hoàn tiền điều chỉnh SAU khi bàn giao (bồi thường muộn, hoàn lại) làm giảm doanh thu đã ghi nhận
+  // Hoàn tiền điều chỉnh SAU khi bàn giao (bồi thường muộn, hoàn lại) làm giảm doanh thu đã ghi nhận. Tiền thừa trả lúc bàn giao không có client_key: không phải giảm doanh thu
   const lateRefunds = one(
-    "SELECT COALESCE(SUM(p.amount),0) AS s FROM job_payments p JOIN jobs j ON j.id = p.job_id WHERE p.kind = 'refund' AND j.status = 'done' AND p.created_at > j.done_at AND p.day >= ? AND p.day <= ?",
+    "SELECT COALESCE(SUM(p.amount),0) AS s FROM job_payments p JOIN jobs j ON j.id = p.job_id WHERE p.kind = 'refund' AND p.client_key IS NOT NULL AND j.status = 'done' AND p.created_at >= j.done_at AND p.day >= ? AND p.day <= ?",
     from,
     to,
   ).s as number;

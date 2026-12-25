@@ -116,7 +116,7 @@ export function money(ctx: AppContext, jobId: string) {
 }
 
 function lateRefunds(ctx: AppContext, job: Row): number {
-  return ctx.db.get<Row>("SELECT COALESCE(SUM(amount), 0) AS s FROM job_payments WHERE job_id = ? AND kind = 'refund' AND created_at > ?", job.id, job.done_at)!.s as number;
+  return ctx.db.get<Row>("SELECT COALESCE(SUM(amount), 0) AS s FROM job_payments WHERE job_id = ? AND kind = 'refund' AND client_key IS NOT NULL AND created_at >= ?", job.id, job.done_at)!.s as number;
 }
 
 export function dueOf(ctx: AppContext, job: Row): number {
